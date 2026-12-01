@@ -4,7 +4,7 @@ A fast, private audiobook player. Stream thousands of free public-domain books f
 [LibriVox](https://librivox.org), **or** add audio files straight from your own device and
 keep them in a local library. No account, no ads, no tracking.
 
-Ships as a **single `index.html`** — no build step, no server required.
+Ships as a **single `index.html`** (plus its icons and manifest) — no build step, no server required.
 
 ---
 
@@ -26,6 +26,13 @@ Ships as a **single `index.html`** — no build step, no server required.
 - ⚡ **Instant load** — one HTML file, everything inline
 
 ---
+
+## Add to Home Screen
+
+FANA installs as **FANA** on iOS (Safari → Share → Add to Home Screen) and Android
+(Chrome → Install app). `manifest.webmanifest` and the `icon-*.png` / `apple-touch-icon.png`
+files must sit next to `index.html`. Installed, it runs full-screen and respects the notch,
+status bar and home indicator.
 
 ## Run it locally
 

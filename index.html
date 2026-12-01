@@ -4,12 +4,20 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="description" content="FANA — Free audiobooks. Stream public-domain books from LibriVox or play your own files. No account, no ads, no tracking.">
-  <meta name="theme-color" content="#2f5d50">
+  <meta name="theme-color" content="#ece4d4">
+  <meta name="application-name" content="FANA">
+  <meta name="apple-mobile-web-app-title" content="FANA">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="format-detection" content="telephone=no">
   <title>FANA — Free Audiobooks</title>
+  <link rel="manifest" href="manifest.webmanifest">
 
   <link rel="icon" href="favicon.ico" sizes="any">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2032%2032%27%3E%3Crect%20x%3D%278%27%20y%3D%276%27%20width%3D%2717%27%20height%3D%2720%27%20rx%3D%272.6%27%20fill%3D%27%23f4ede0%27%2F%3E%3Cg%20stroke%3D%27%23d6c4a3%27%20stroke-width%3D%270.9%27%20stroke-linecap%3D%27round%27%3E%3Cline%20x1%3D%2714.5%27%20y1%3D%279.6%27%20x2%3D%2723.4%27%20y2%3D%279.6%27%2F%3E%3Cline%20x1%3D%2714.5%27%20y1%3D%2713%27%20x2%3D%2723.4%27%20y2%3D%2713%27%2F%3E%3Cline%20x1%3D%2714.5%27%20y1%3D%2716.4%27%20x2%3D%2723.4%27%20y2%3D%2716.4%27%2F%3E%3Cline%20x1%3D%2714.5%27%20y1%3D%2719.8%27%20x2%3D%2723.4%27%20y2%3D%2719.8%27%2F%3E%3Cline%20x1%3D%2714.5%27%20y1%3D%2723.2%27%20x2%3D%2723.4%27%20y2%3D%2723.2%27%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%27M13%206%20H10.6%20A2.6%202.6%200%200%200%208%208.6%20V23.4%20A2.6%202.6%200%200%200%2010.6%2026%20H13%20Z%27%20fill%3D%27%232f5d50%27%2F%3E%3Cline%20x1%3D%2711.7%27%20y1%3D%278.6%27%20x2%3D%2711.7%27%20y2%3D%2723.4%27%20stroke%3D%27%23ffffff%27%20stroke-opacity%3D%270.25%27%20stroke-width%3D%270.7%27%20stroke-linecap%3D%27round%27%2F%3E%3Crect%20x%3D%2712.2%27%20y%3D%2714.4%27%20width%3D%271.5%27%20height%3D%273.2%27%20rx%3D%270.6%27%20fill%3D%27%23b9892f%27%2F%3E%3Cpath%20d%3D%27M20.3%206%20H22%20V27.6%20L21.15%2026.2%20L20.3%2027.6%20Z%27%20fill%3D%27%23b9892f%27%2F%3E%3C%2Fsvg%3E">
-  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -723,6 +731,106 @@ body.has-mini #library-body{padding-bottom:11rem}
 .land-feat h3{font-family:var(--serif);font-weight:600;font-size:1.05rem;margin-bottom:.3rem}
 .land-feat p{color:var(--dim);font-size:.88rem;line-height:1.5}
 .land-foot{color:var(--faint);font-size:.82rem;text-align:center;max-width:42ch;margin-top:2rem;line-height:1.5}
+
+
+/* ════════════════ RESPONSIVE + HOME-SCREEN APP ════════════════
+   With viewport-fit=cover and a translucent status bar, an installed FANA draws
+   edge to edge — under the notch, the status bar and the home indicator. Every
+   bar that touches a screen edge pads itself by the device's safe-area inset. */
+:root{
+  --sat:env(safe-area-inset-top,0px); --sab:env(safe-area-inset-bottom,0px);
+  --sal:env(safe-area-inset-left,0px); --sar:env(safe-area-inset-right,0px);
+  --gutter:clamp(.8rem,3vw,1.3rem);
+}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;background:var(--bg)}
+body{-webkit-tap-highlight-color:transparent;min-height:100%;min-height:100dvh}
+.view{height:100vh;height:100dvh;width:100%}
+/* edge bars clear the notch / status bar / rounded corners */
+.topbar{padding-top:calc(.7rem + var(--sat));
+  padding-left:calc(var(--gutter) + var(--sal));padding-right:calc(var(--gutter) + var(--sar))}
+.land-top{padding-top:calc(.9rem + var(--sat));
+  padding-left:calc(clamp(.9rem,4vw,1.6rem) + var(--sal));padding-right:calc(clamp(.9rem,4vw,1.6rem) + var(--sar))}
+.tab-bar,.filter-bar,.scroll-body{padding-left:calc(var(--gutter) + var(--sal));padding-right:calc(var(--gutter) + var(--sar))}
+/* bottom: keep content and floating controls above the home indicator */
+.scroll-body{padding-bottom:calc(1.5rem + var(--sab))}
+body.has-mini .scroll-body{padding-bottom:calc(6rem + var(--sab))}
+#library-body{padding-bottom:calc(6rem + var(--sab))}
+body.has-mini #library-body{padding-bottom:calc(11rem + var(--sab))}
+.land-scroll{padding-bottom:calc(3rem + var(--sab))}
+.player-scroll{padding-bottom:calc(3rem + var(--sab))}
+.mini-player{bottom:calc(.7rem + var(--sab));left:calc(.7rem + var(--sal));right:calc(.7rem + var(--sar))}
+.fab{bottom:calc(1.1rem + var(--sab))}
+body.has-mini .fab{bottom:calc(.7rem + var(--mini-h,66px) + .6rem + var(--sab))}
+.toast{bottom:calc(5.3rem + var(--sab))}
+.sheet{max-height:calc(100dvh - var(--sat) - 1rem)}
+@media(max-width:559px){.sheet{max-height:min(88dvh,calc(100dvh - var(--sat) - 1rem))}
+  .sheet-body{padding-bottom:calc(1.6rem + var(--sab))}}
+@media(min-width:560px){.overlay{padding:calc(1rem + var(--sat)) 1rem calc(1rem + var(--sab))}}
+#splash{padding:var(--sat) var(--sar) var(--sab) var(--sal)}
+
+/* tabs never wrap onto two lines on narrow phones; scroll sideways instead */
+.tab-bar{overflow-x:auto;scrollbar-width:none}
+.tab-bar::-webkit-scrollbar{display:none}
+.tab{white-space:nowrap;flex:none}
+.search-dropdown{max-height:min(62vh,62dvh)}
+
+/* very small phones (iPhone SE 1st gen, small Androids) */
+@media(max-width:360px){
+  .logo{font-size:1.15rem}
+  .logo svg{width:22px;height:22px}
+  .tab{padding:.5rem .65rem}
+  .land-cta .btn{padding:.75rem 1.1rem;font-size:.95rem}
+  .ctrl-btn{width:52px;height:52px}
+  .ctrl-btn.sm{width:40px;height:40px}
+  .ctrl-btn.play{width:66px;height:66px}
+  .player-controls{gap:.45rem}
+}
+
+/* short screens: tighter empty states so the floating Discover button
+   doesn't sit on top of their buttons */
+@media(max-height:700px){.empty{padding:1.2rem 1rem;margin:.5rem auto}.empty-icon{font-size:2.1rem;margin-bottom:.3rem}}
+@media(max-height:460px){.empty{max-width:560px;padding:.6rem 1rem}.empty .empty-icon{display:none}
+  .empty p{margin-bottom:.8rem}}
+
+/* cover never pushes the controls off a short screen */
+.player-cover{width:min(58vw,238px,30dvh)}
+
+/* phones in landscape / short windows: cover beside the controls */
+@media(orientation:landscape) and (max-height:540px){
+  .player-hero{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:clamp(1rem,4vw,2.2rem);
+    align-items:start;text-align:center;padding-top:.9rem;
+    padding-left:calc(clamp(1rem,4vw,2rem) + var(--sal));padding-right:calc(clamp(1rem,4vw,2rem) + var(--sar))}
+  .player-hero>*{grid-column:2}
+  .player-hero>.player-cover{grid-column:1;grid-row:1 / span 12;width:min(30vw,calc((100dvh - var(--sat) - var(--sab) - 6rem) / 1.5),200px);margin:0}
+  .player-title{font-size:1.25rem}
+  .player-chapter{margin-top:.35rem}
+  .player-controls{margin-top:.6rem}
+  .player-sec{margin-top:.8rem}
+  .land-hero{padding:1.2rem 0 1rem}
+  .land-book{width:72px;margin-bottom:.8rem}
+  .land-title{font-size:clamp(1.7rem,4.5vw,2.4rem)}
+  .land-sub{margin-bottom:1.1rem}
+  .land-features{grid-template-columns:repeat(3,1fr);max-width:760px}
+  .fab{padding:.65rem 1.15rem;left:auto;right:calc(1rem + var(--sar));transform:none}
+  .fab:active{transform:scale(.95)}
+  .splash-book{width:64px;height:64px;margin-bottom:.6rem}
+}
+
+/* tablets & desktops: use the room — wider shelves, centred player */
+@media(min-width:1024px){
+  #view-library,#view-discover{max-width:1080px}
+  #view-landing{max-width:1000px}
+  #book-grid.grid,#disc-results.grid{grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:1.2rem 1.1rem}
+  .mini-player{max-width:720px;left:50%;right:auto;width:calc(100% - 1.4rem);transform:translateX(-50%)}
+  @keyframes rise{from{transform:translate(-50%,14px);opacity:0}to{transform:translateX(-50%)}}
+}
+@media(min-width:1600px){#view-library,#view-discover{max-width:1280px}}
+
+/* installed app: no rubber-band page bounce, no text selection on chrome */
+@media(display-mode:standalone){
+  html,body{overscroll-behavior:none}
+  .topbar,.land-top,.tab-bar,.mini-player,.fab,.player-controls,.player-sec{-webkit-user-select:none;user-select:none}
+}
 
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
@@ -1899,7 +2007,7 @@ function applyTheme(t){
   const ic=themeIcon(t);
   setHTML('#btn-theme',ic);
   setHTML('#land-theme',ic);
-  const tc={light:'#2f5d50',dark:'#15130e',sepia:'#8a3b2c'}[t];
+  const tc={light:'#ece4d4',dark:'#15130e',sepia:'#e4d4b3'}[t];  /* match the page so the status bar blends in */
   $('meta[name=theme-color]').setAttribute('content',tc);
   if(state.current){refreshWfMetrics();drawProgress();}
 }
