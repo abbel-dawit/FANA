@@ -50,6 +50,33 @@ html[data-theme="dark"]{
   --shadow:0 1px 2px rgba(0,0,0,.3), 0 10px 28px rgba(0,0,0,.45);
   --shadow-lg:0 16px 48px rgba(0,0,0,.6);
 }
+/* Dawn — the night-to-dawn sky from the app icon: deep navy in the top-left
+   corner warming to a soft rose glow in the bottom-right */
+html[data-theme="dawn"]{
+  --bg:#121933; --surface:#1d2246; --surface-2:#282b57;
+  --text:#f4ecf3; --dim:#b9adcc; --faint:#7f78a3;
+  --line:#363968; --line-soft:#292c58;
+  --accent:#f4a37f; --accent-press:#f7b494; --on-accent:#121933;
+  --brass:#f3c07e; --brass-soft:#f7d199;
+  --danger:#ff8f80; --ok:#7fd1b0;
+  --shadow:0 1px 2px rgba(5,8,25,.35), 0 10px 28px rgba(5,8,25,.5);
+  --shadow-lg:0 16px 48px rgba(5,8,25,.65);
+  --dawn-sky:radial-gradient(120% 70% at 100% 100%,rgba(247,170,130,.30),rgba(247,170,130,0) 60%),
+             linear-gradient(135deg,#0f1733 0%,#1c1f48 38%,#33295e 64%,#5e3b6e 86%,#8a4f74 100%);
+}
+html[data-theme="dawn"] body{background-color:var(--bg);background-image:var(--dawn-sky);background-repeat:no-repeat;background-size:100% 100%}
+html[data-theme="dawn"] #splash{background-color:var(--bg);background-image:var(--dawn-sky)}
+html[data-theme="dawn"] .topbar,html[data-theme="dawn"] .land-top{background:color-mix(in srgb,var(--bg) 30%,transparent)}
+html[data-theme="dawn"] .land-feat,html[data-theme="dawn"] .disc-card,html[data-theme="dawn"] .book-card{
+  background:color-mix(in srgb,var(--surface) 82%,transparent)}
+html[data-theme="dawn"] .logo svg rect:first-of-type,
+html[data-theme="dawn"] .land-book rect:first-of-type,
+html[data-theme="dawn"] .splash-book rect:first-of-type{fill:#fbf3ee}
+html[data-theme="dawn"] .logo svg g[stroke] line,
+html[data-theme="dawn"] .land-book g[stroke] line{stroke:#d9c6c9}
+html[data-theme="dawn"] .logo svg path:first-of-type,
+html[data-theme="dawn"] .land-book path:first-of-type,
+html[data-theme="dawn"] .splash-book path:first-of-type{fill:#2f5d50}
 html[data-theme="sepia"]{
   --bg:#e4d4b3; --surface:#efe2c6; --surface-2:#e7d8b9;
   --text:#41331c; --dim:#7e6a45; --faint:#a78f63;
@@ -834,7 +861,9 @@ body.has-mini .fab{bottom:calc(.7rem + var(--mini-h,66px) + .6rem + var(--sab))}
 
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
-<script>try{var _ok=['light','dark','sepia'];var _t=localStorage.getItem('fana-theme');if(_t&&_ok.indexOf(_t)>=0)document.documentElement.dataset.theme=_t;}catch(e){}</script>
+<script>(function(){var t=null;try{t=localStorage.getItem('fana-theme');}catch(e){}
+if(['light','dark','sepia','dawn'].indexOf(t)<0){t=(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';}
+document.documentElement.dataset.theme=t;})();</script>
 </head>
 <body>
 
@@ -873,7 +902,7 @@ body.has-mini .fab{bottom:calc(.7rem + var(--mini-h,66px) + .6rem + var(--sab))}
       <section class="land-features">
         <div class="land-feat"><span class="lf-ic">📡</span><h3>Stream LibriVox</h3><p>Search and play thousands of volunteer-read classics — free and in the public domain.</p></div>
         <div class="land-feat"><span class="lf-ic">📥</span><h3>Bring your own</h3><p>Add audio files from this device. They're stored locally and play fully offline.</p></div>
-        <div class="land-feat"><span class="lf-ic">🌓</span><h3>Three themes</h3><p>Light, Dark, and Sepia — all clean and easy to read. Always resume where you left off.</p></div>
+        <div class="land-feat"><span class="lf-ic">🌓</span><h3>Five themes</h3><p>Matches your device by default, or pick Light, Dark, Sepia or Dawn. Always resume where you left off.</p></div>
       </section>
 
       <p class="land-foot">Public-domain audiobooks, read by volunteers at LibriVox. Your library lives on your device.</p>
@@ -1941,10 +1970,13 @@ const state={
   sleepTimer:null, sleepUntil:0, sleepEOC:false, sleepTick:null,
   saveT:0, objURL:null, pendingFiles:null,
 };
-const THEMES=['light','dark','sepia'];
-const THEME_NAME={light:'Light',dark:'Dark',sepia:'Sepia'};
-const DARK_THEMES=new Set(['dark']);
-const SUN_THEMES=new Set(['dark','sepia']);
+/* 'auto' follows the device's light/dark setting and is the default */
+const THEMES=['auto','light','dark','sepia','dawn'];
+const THEME_NAME={auto:'Auto',light:'Light',dark:'Dark',sepia:'Sepia',dawn:'Dawn'};
+const DARK_THEMES=new Set(['dark','dawn']);
+const SUN_THEMES=new Set(['dark','sepia','dawn']);
+const sysDark=window.matchMedia?matchMedia('(prefers-color-scheme: dark)'):null;
+const resolveTheme=p=>p==='auto'?(sysDark&&sysDark.matches?'dark':'light'):p;
 
 /* ════════════════ ICONS ════════════════ */
 const SVG={
@@ -1970,9 +2002,10 @@ const SVG={
   mail:'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2"/><polyline points="3.5 7 12 13 20.5 7"/></svg>',
   send:'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 3 10 14"/><path d="M21 3l-6.5 18-4-7.5L3 9.5z"/></svg>',
   more:'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><polyline points="7.5 7.5 12 3 16.5 7.5"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>',
+  auto:'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8.4"/><path d="M12 3.6a8.4 8.4 0 0 1 0 16.8z" fill="currentColor" stroke="none"/></svg>',
   share:'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><line x1="8.3" y1="13.3" x2="15.7" y2="17.7"/><line x1="15.7" y1="6.3" x2="8.3" y2="10.7"/></svg>',
 };
-function themeIcon(t){return SUN_THEMES.has(t)?SVG.sun:SVG.moon;}
+function themeIcon(t){return t==='auto'?SVG.auto:SUN_THEMES.has(t)?SVG.sun:SVG.moon;}
 function setHTML(sel,html){const n=$(sel);if(n)n.innerHTML=html;}
 function initIcons(){
   setHTML('#ctrl-prev-ch',SVG.prevCh);
@@ -1998,25 +2031,34 @@ function initIcons(){
 }
 
 /* ════════════════ THEME ════════════════ */
-function applyTheme(t){
+let themePref='auto';
+function applyTheme(pref){
+  if(!THEMES.includes(pref))pref='auto';
+  themePref=pref;
+  const t=resolveTheme(pref);
   const root=document.documentElement;
   root.dataset.theme=t;
   void root.offsetWidth;
   root.style.colorScheme=DARK_THEMES.has(t)?'dark':'light';
-  LS.set('fana-theme',t);
-  const ic=themeIcon(t);
+  LS.set('fana-theme',pref);
+  const ic=themeIcon(pref);
+  const lbl=`Theme: ${THEME_NAME[pref]}${pref==='auto'?' (follows your device)':''} — tap to change`;
+  ['#btn-theme','#land-theme'].forEach(sel=>{const b=$(sel);if(b){b.title=lbl;b.setAttribute('aria-label',lbl);}});
   setHTML('#btn-theme',ic);
   setHTML('#land-theme',ic);
-  const tc={light:'#ece4d4',dark:'#15130e',sepia:'#e4d4b3'}[t];  /* match the page so the status bar blends in */
+  const tc={light:'#ece4d4',dark:'#15130e',sepia:'#e4d4b3',dawn:'#0f1733'}[t];  /* match the page so the status bar blends in */
   $('meta[name=theme-color]').setAttribute('content',tc);
   if(state.current){refreshWfMetrics();drawProgress();}
 }
 function cycleTheme(){
-  const cur=document.documentElement.dataset.theme;
-  let i=THEMES.indexOf(cur); if(i<0)i=0;
+  let i=THEMES.indexOf(themePref); if(i<0)i=0;
   const next=THEMES[(i+1)%THEMES.length];
-  applyTheme(next);toast(`${THEME_NAME[next]} theme`);
+  applyTheme(next);
+  toast(next==='auto'?'Auto theme — follows your device':`${THEME_NAME[next]} theme`);
 }
+/* while on Auto, follow the device live when it switches light ↔ dark */
+if(sysDark){const onSys=()=>{if(themePref==='auto')applyTheme('auto');};
+  sysDark.addEventListener?sysDark.addEventListener('change',onSys):sysDark.addListener&&sysDark.addListener(onSys);}
 
 /* ════════════════ VIEW ROUTER ════════════════ */
 function showView(id){
@@ -4137,7 +4179,7 @@ function runSplash(link,bookP){
 (function init(){
   initIcons();
   const savedTheme=LS.get('fana-theme');
-  applyTheme(THEMES.includes(savedTheme)?savedTheme:'light');
+  applyTheme(THEMES.includes(savedTheme)?savedTheme:'auto');
   state.libView=LS.get('fana-view')||'grid';
   if(state.libView==='list'){$('#btn-view-list').classList.add('active');$('#btn-view-grid').classList.remove('active');}
   state.speed=parseFloat(LS.get('fana-speed'))||1;

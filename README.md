@@ -21,7 +21,7 @@ Ships as a **single `index.html`** (plus its icons and manifest) — no build st
 - 💾 **Download for offline** — a book starts downloading to your device the moment you **save** it or **play** it, and is kept there so it plays instantly (and offline) next time. The book you're playing goes first; saved books follow in the order you saved them. Downloads carry on after you close and reopen the app, yield to whatever you're hearing so they never cause stutter, and respect Data Saver. Library cards show progress (⬇ 3/12) and an **Offline** badge when done; pause or resume from the player or the book's details
 - 🔗 **Share** — share a book, or a bookmarked moment, through your device's share menu (or FANA's own share sheet where the browser has none). The link opens FANA at that exact chapter and time
 - 🌙 **Sleep timer** — quick presets, a custom hours/minutes scroll wheel, or end of chapter
-- 🌓 **Three themes** — Light, Dark, and Sepia, all clean and easy to read; the top-bar toggle shows a moon on light themes and a sun on Dark, and cycles through them
+- 🌓 **Themes** — follows your device's light/dark setting by default (Auto), or pick Light, Dark, Sepia, or Dawn — a night-to-dawn sky that matches the app icon. The top-bar toggle cycles through them
 - 📱 **Responsive** — mobile-first; works on phone, tablet, desktop
 - ⚡ **Instant load** — one HTML file, everything inline
 
