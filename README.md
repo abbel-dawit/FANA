@@ -30,9 +30,14 @@ Ships as a **single `index.html`** (plus its icons and manifest) — no build st
 ## Add to Home Screen
 
 FANA installs as **FANA** on iOS (Safari → Share → Add to Home Screen) and Android
-(Chrome → Install app). `manifest.webmanifest` and the `icon-*.png` / `apple-touch-icon.png`
+(Chrome → Install app). `manifest.webmanifest`, `sw.js` and the `icon-*.png` / `apple-touch-icon.png`
 files must sit next to `index.html`. Installed, it runs full-screen and respects the notch,
 status bar and home indicator.
+
+On Android (including Samsung phones with Chrome or Samsung Internet) it installs as a
+real app with its own window. The system Back gesture closes open panels and returns to
+the library instead of quitting, the layout holds from Fold cover screens and large
+system font sizes (~260px wide) up to tablets, and the app opens offline.
 
 ## Run it locally
 

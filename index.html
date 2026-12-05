@@ -2,7 +2,8 @@
 <html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+  <meta name="color-scheme" content="light dark">
   <meta name="description" content="FANA — Free audiobooks. Stream public-domain books from LibriVox or play your own files. No account, no ads, no tracking.">
   <meta name="theme-color" content="#ece4d4">
   <meta name="application-name" content="FANA">
@@ -858,6 +859,48 @@ body.has-mini .fab{bottom:calc(.7rem + var(--mini-h,66px) + .6rem + var(--sab))}
   html,body{overscroll-behavior:none}
   .topbar,.land-top,.tab-bar,.mini-player,.fab,.player-controls,.player-sec{-webkit-user-select:none;user-select:none}
 }
+
+
+/* ════════════════ ANDROID / SAMSUNG ════════════════
+   Samsung phones run FANA in Chrome or Samsung Internet. Big system font sizes
+   and Display zoom shrink the page's CSS width (a Galaxy S at 130% font is only
+   ~277px wide), and the Fold's cover screen is 280–344px, so everything below
+   has to hold down to ~260px. */
+@media(max-width:340px){
+  .player-sec{flex-wrap:wrap;row-gap:.45rem}
+  .tab-bar{gap:.1rem}
+  .tab{padding:.5rem .55rem;font-size:.92rem}
+  .tab .badge{margin-left:.25rem}
+  .topbar{gap:.4rem}
+  #lib-count{display:none}
+  #book-grid.grid,#disc-results.grid{gap:.75rem .6rem}
+  #book-grid.grid .book-card,#disc-results.grid .disc-card{padding:.4rem .4rem .5rem}
+  .sheet-header,.sheet-body{padding-left:1rem;padding-right:1rem}
+}
+@media(max-width:280px){
+  .tab{padding:.45rem .45rem;font-size:.86rem}
+  .player-sec .pill{padding:.42rem .55rem;font-size:.74rem}
+  .ctrl-btn{width:46px;height:46px}
+  .ctrl-btn.sm{width:36px;height:36px}
+  .ctrl-btn.play{width:60px;height:60px}
+}
+/* phones on their side: more, smaller covers so a whole card fits on screen */
+@media(orientation:landscape) and (max-height:540px){
+  #book-grid.grid,#disc-results.grid{grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:.9rem .8rem}
+}
+/* touch screens: a tap shouldn't leave cards stuck in their hover lift */
+@media(hover:none){
+  #book-grid.grid .book-card:hover,#disc-results.grid .disc-card:hover{transform:none;box-shadow:none;border-color:var(--line-soft)}
+  #book-grid.grid .book-card:active,#disc-results.grid .disc-card:active{transform:scale(.98)}
+}
+/* while the on-screen keyboard is up, floating buttons get out of the way */
+@media(pointer:coarse){
+  body:has(input:focus,textarea:focus) .fab,
+  body:has(input:focus,textarea:focus) .mini-player{opacity:0;pointer-events:none}
+}
+/* scrolling a list never drags the whole app around */
+.scroll-body,.player-scroll,.land-scroll,.sheet-body,.search-dropdown{overscroll-behavior:contain}
+@media(display-mode:standalone){img,.cover{-webkit-touch-callout:none}}
 
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
@@ -4173,6 +4216,47 @@ function runSplash(link,bookP){
     const tag=$('.splash-tag');if(tag)tag.textContent='Opening shared book…';
     Promise.all([sleepMs(minMs),Promise.race([bookP.catch(()=>{}),sleepMs(8000)])]).then(()=>finish(false));
   }else setTimeout(()=>finish(false),minMs);
+}
+
+
+/* ════════════════ ANDROID BACK BUTTON ════════════════
+   Installed on Android, the system Back gesture walks browser history — and FANA
+   is one page, so Back used to close the app from anywhere. Now when a panel is
+   open, or you're on the player or Discover, one extra history entry is kept:
+   Back closes the panel, or returns to the library, instead of quitting. */
+(function backButton(){
+  const HOME=new Set(['view-library','view-landing']);
+  const openOverlays=()=>$$('.overlay').filter(o=>!o.hidden);
+  const activeView=()=>{const v=$('.view.active');return v?v.id:'view-library';};
+  const isDeep=()=>openOverlays().length>0||!HOME.has(activeView());
+  const ours=()=>!!(history.state&&history.state.fanaBack);
+  let skipPop=0,queued=false;
+  function sync(){
+    queued=false;
+    try{
+      if(isDeep()&&!ours())history.pushState({fanaBack:1},'');
+      else if(!isDeep()&&ours()){skipPop++;history.back();}
+    }catch(e){}
+  }
+  const queue=()=>{if(!queued){queued=true;setTimeout(sync,0);}};
+  window.addEventListener('popstate',()=>{
+    if(skipPop){skipPop--;return;}
+    const ov=openOverlays();
+    if(ov.length)closeOverlay(ov[ov.length-1]);
+    else if(!HOME.has(activeView())){showView('view-library');renderLibrary();}
+    queue();
+  });
+  const mo=new MutationObserver(queue);
+  $$('.overlay').forEach(o=>mo.observe(o,{attributes:true,attributeFilter:['hidden']}));
+  $$('.view').forEach(v=>mo.observe(v,{attributes:true,attributeFilter:['class']}));
+})();
+
+/* ════════════════ INSTALLABLE APP ════════════════
+   A small service worker lets Chrome and Samsung Internet install FANA as a real
+   app (its own window and icon, not a browser shortcut) and keeps the app shell
+   available offline. It never touches audio or other sites. */
+if('serviceWorker'in navigator&&location.protocol!=='file:'){
+  window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});});
 }
 
 /* ════════════════ INIT ════════════════ */
